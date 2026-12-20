@@ -29,6 +29,11 @@ Run a job every x minute
     # Run job every hour at the 42nd minute
     schedule.every().hour.at(":42").do(job)
 
+    # Run at :05, :15, :25, :35, :45 and :55 of every hour.
+    # With .hour, .at(":05") sets the minute. With .minute, it sets the second.
+    for minute in range(5, 60, 10):
+        schedule.every().hour.at(f":{minute:02d}").do(job)
+
     # Run jobs every 5th hour, 20 minutes and 30 seconds in.
     # If current time is 02:00, first execution is at 06:20:30
     schedule.every(5).hours.at("20:30").do(job)
