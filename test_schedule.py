@@ -204,7 +204,8 @@ class SchedulerTests(TestCase):
 
         # test a valid unit with invalid hours/minutes/seconds
         job_instance.unit = "days"
-        self.assertRaises(ScheduleValueError, job_instance.at, "25:00:00")
+        with self.assertRaisesRegex(ScheduleValueError, "25 is not between 0 and 23"):
+            job_instance.at("25:00:00")
         self.assertRaises(ScheduleValueError, job_instance.at, "00:61:00")
         self.assertRaises(ScheduleValueError, job_instance.at, "00:00:61")
 
