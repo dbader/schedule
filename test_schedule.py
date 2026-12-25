@@ -1278,6 +1278,39 @@ class SchedulerTests(TestCase):
         schedule.run_all()
         assert mock_job.call_count == 3
 
+    def test_cancelled_job_does_not_run_in_same_run_pending(self):
+        calls = []
+
+        def cancelling_job():
+            calls.append("first")
+            schedule.cancel_job(second_job)
+
+        def second():
+            calls.append("second")
+
+        first_job = every().second.do(cancelling_job)
+        second_job = every().second.do(second)
+        past = datetime.datetime.now() - datetime.timedelta(seconds=1)
+        first_job.next_run = past
+        second_job.next_run = past + datetime.timedelta(milliseconds=1)
+        schedule.run_pending()
+        assert calls == ["first"]
+
+    def test_cancelled_job_does_not_run_in_same_run_all(self):
+        calls = []
+
+        def cancelling_job():
+            calls.append("first")
+            schedule.cancel_job(second_job)
+
+        def second():
+            calls.append("second")
+
+        every().second.do(cancelling_job)
+        second_job = every().second.do(second)
+        schedule.run_all()
+        assert calls == ["first"]
+
     def test_run_all_with_decorator(self):
         mock_job = make_mock_job()
 
