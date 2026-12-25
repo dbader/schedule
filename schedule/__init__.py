@@ -98,7 +98,10 @@ class Scheduler:
         """
         runnable_jobs = (job for job in self.jobs if job.should_run)
         for job in sorted(runnable_jobs):
-            self._run_job(job)
+            # A job cancelled by an earlier job in this same pass
+            # should not run.
+            if job in self.jobs:
+                self._run_job(job)
 
     def run_all(self, delay_seconds: int = 0) -> None:
         """
@@ -116,8 +119,11 @@ class Scheduler:
             delay_seconds,
         )
         for job in self.jobs[:]:
-            self._run_job(job)
-            time.sleep(delay_seconds)
+            # A job cancelled by an earlier job in this same pass
+            # should not run.
+            if job in self.jobs:
+                self._run_job(job)
+                time.sleep(delay_seconds)
 
     def get_jobs(self, tag: Optional[Hashable] = None) -> List["Job"]:
         """
