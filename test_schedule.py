@@ -1488,6 +1488,18 @@ class SchedulerTests(TestCase):
             # Make sure the hourly job is first
             assert schedule.next_run() == original_datetime(2010, 1, 6, 14, 16)
 
+    def test_idle_seconds_uses_one_next_run_lookup(self):
+        scheduler = schedule.Scheduler()
+        with mock_datetime(2020, 12, 9, 21, 46):
+            scheduler.every(5).minutes.do(make_mock_job())
+            scheduler.every(2).minutes.do(make_mock_job())
+            with mock.patch.object(
+                schedule.Scheduler, "next_run", new_callable=mock.PropertyMock
+            ) as next_run:
+                next_run.return_value = scheduler.get_next_run()
+                assert scheduler.idle_seconds == 120
+                next_run.assert_called_once_with()
+
     def test_idle_seconds(self):
         assert schedule.default_scheduler.next_run is None
         assert schedule.idle_seconds() is None
