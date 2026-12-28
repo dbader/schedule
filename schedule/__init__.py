@@ -185,12 +185,9 @@ class Scheduler:
         :return: A :class:`~datetime.datetime` object
                  or None if no jobs scheduled
         """
-        if not self.jobs:
-            return None
-        jobs_filtered = self.get_jobs(tag)
-        if not jobs_filtered:
-            return None
-        return min(jobs_filtered).next_run
+        jobs = self.jobs if tag is None else (job for job in self.jobs if tag in job.tags)
+        next_job = min(jobs, default=None)
+        return next_job.next_run if next_job is not None else None
 
     next_run = property(get_next_run)
 
@@ -201,9 +198,10 @@ class Scheduler:
                  :meth:`next_run <Scheduler.next_run>`
                  or None if no jobs are scheduled
         """
-        if not self.next_run:
+        next_run = self.next_run
+        if next_run is None:
             return None
-        return (self.next_run - datetime.datetime.now()).total_seconds()
+        return (next_run - datetime.datetime.now()).total_seconds()
 
 
 class Job:
