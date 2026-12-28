@@ -265,6 +265,10 @@ class SchedulerTests(TestCase):
 
         assert job_repr.startswith("Every 5 to 30 minutes do job()")
 
+    def test_time_range_repr_with_at_time(self):
+        job = every(1).to(3).days.at("10:30").do(make_mock_job())
+        assert repr(job).startswith("Every 1 to 3 days at 10:30:00 do job()")
+
     def test_at_time(self):
         mock_job = make_mock_job()
         assert every().day.at("10:30").do(mock_job).next_run.hour == 10
