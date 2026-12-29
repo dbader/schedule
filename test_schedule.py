@@ -595,6 +595,13 @@ class SchedulerTests(TestCase):
             assert job.next_run.minute == 13
             assert job.next_run.second == 15
 
+    def test_invalid_at_keeps_previous_time_and_timezone(self):
+        job = every().day.at("08:30", "UTC")
+        with self.assertRaises(ScheduleValueError):
+            job.at("25:00", "Asia/Kolkata")
+        assert job.at_time == datetime.time(8, 30)
+        assert str(job.at_time_zone) == "UTC"
+
     def test_tz(self):
         mock_job = self.make_tz_mock_job()
         with mock_datetime(2022, 2, 1, 23, 15):
