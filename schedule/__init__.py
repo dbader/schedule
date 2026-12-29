@@ -495,13 +495,14 @@ class Job:
                 "Invalid unit (valid units are `days`, `hours`, and `minutes`)"
             )
 
+        at_time_zone = self.at_time_zone
         if tz is not None:
             import pytz
 
             if isinstance(tz, str):
-                self.at_time_zone = pytz.timezone(tz)  # type: ignore
+                at_time_zone = pytz.timezone(tz)  # type: ignore
             elif isinstance(tz, pytz.BaseTzInfo):
-                self.at_time_zone = tz
+                at_time_zone = tz
             else:
                 raise ScheduleValueError(
                     "Timezone must be string or pytz.timezone object"
@@ -556,6 +557,7 @@ class Job:
         minute = int(minute)
         second = int(second)
         self.at_time = datetime.time(hour, minute, second)
+        self.at_time_zone = at_time_zone
         return self
 
     def to(self, latest: int):
