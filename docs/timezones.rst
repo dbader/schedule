@@ -27,6 +27,25 @@ Schedule uses the timezone to calculate the next runtime in local time.
 All datetimes inside the library are stored `naive <https://docs.python.org/3/library/datetime.html>`_.
 This causes the ``next_run`` and ``last_run`` to always be in Pythons local timezone.
 
+To run a job at 14:00 in Kolkata from Monday through Friday, create a
+separate weekly job for each day. Schedule uses the weekday in the
+timezone passed to ``.at()``, even if the local date is different.
+
+.. code-block:: python
+
+    weekdays = (
+        schedule.every().monday,
+        schedule.every().tuesday,
+        schedule.every().wednesday,
+        schedule.every().thursday,
+        schedule.every().friday,
+    )
+    for weekday in weekdays:
+        weekday.at("14:00", "Asia/Kolkata").do(job)
+
+On a machine set to UTC, each job's ``next_run`` shows 08:30, which is
+14:00 in Kolkata.
+
 Daylight Saving Time
 ~~~~~~~~~~~~~~~~~~~~
 Scheduling jobs that do not specify a timezone do **not** take clock-changes into account.
