@@ -219,30 +219,32 @@ Run a job at random intervals
 Run a job until a certain time
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+Pass a duration to ``until()`` to run a job for a fixed period, or give it
+a deadline. These examples show three alternatives:
+
 .. code-block:: python
 
     import schedule
-    from datetime import datetime, timedelta, time
+    from datetime import datetime, timedelta
 
     def job():
         print('Boo')
 
-    # run job until a 18:30 today
-    schedule.every(1).hours.until("18:30").do(job)
+    # Run hourly for the next eight hours.
+    schedule.every().hour.until(timedelta(hours=8)).do(job)
 
-    # run job until a 2030-01-01 18:33 today
-    schedule.every(1).hours.until("2030-01-01 18:33").do(job)
+    # Run hourly until 18:30 tomorrow.
+    tomorrow = datetime.now() + timedelta(days=1)
+    deadline = tomorrow.replace(hour=18, minute=30, second=0, microsecond=0)
+    schedule.every().hour.until(deadline).do(job)
 
-    # Schedule a job to run for the next 8 hours
-    schedule.every(1).hours.until(timedelta(hours=8)).do(job)
+    # The same deadline as a string.
+    schedule.every().hour.until(deadline.strftime("%Y-%m-%d %H:%M")).do(job)
 
-    # Run my_job until today 11:33:42
-    schedule.every(1).hours.until(time(11, 33, 42)).do(job)
+A time without a date, such as ``"18:30"`` or ``datetime.time(18, 30)``,
+means **today** at that time. If the deadline has already passed,
+``until()`` raises ``schedule.ScheduleValueError``.
 
-    # run job until a specific datetime
-    schedule.every(1).hours.until(datetime(2020, 5, 17, 11, 36, 20)).do(job)
-
-The ``until`` method sets the jobs deadline. The job will not run after the deadline.
 
 Time until the next execution
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
