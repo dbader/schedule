@@ -35,6 +35,7 @@ If you want tighter control on the number of threads use a shared jobqueue and o
 
 .. code-block:: python
 
+    import logging
     import time
     import threading
     import schedule
@@ -47,8 +48,12 @@ If you want tighter control on the number of threads use a shared jobqueue and o
     def worker_main():
         while 1:
             job_func = jobqueue.get()
-            job_func()
-            jobqueue.task_done()
+            try:
+                job_func()
+            except Exception:
+                logging.exception("Queued job failed")
+            finally:
+                jobqueue.task_done()
 
     jobqueue = queue.Queue()
 
@@ -64,5 +69,9 @@ If you want tighter control on the number of threads use a shared jobqueue and o
     while 1:
         schedule.run_pending()
         time.sleep(1)
+
+Catching exceptions in the worker lets it process the next job even if
+one job fails. The ``finally`` block marks each item as done so that
+``jobqueue.join()`` can return once the queue has been processed.
 
 This model also makes sense for a distributed application where the workers are separate processes that receive jobs from a distributed work queue. I like using beanstalkd with the beanstalkc Python library.
