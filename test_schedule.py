@@ -1278,6 +1278,22 @@ class SchedulerTests(TestCase):
         schedule.run_all()
         assert mock_job.call_count == 3
 
+    def test_run_all_rejects_negative_delay_before_running_jobs(self):
+        mock_job = make_mock_job()
+        every().minute.do(mock_job)
+        every().hour.do(mock_job)
+
+        with self.assertRaises(schedule.ScheduleValueError):
+            schedule.run_all(delay_seconds=-1)
+
+        # The invalid delay must be rejected up front, rather than
+        # surfacing from time.sleep() after the first job has run.
+        assert mock_job.call_count == 0
+
+    def test_run_all_rejects_negative_delay_without_jobs(self):
+        with self.assertRaises(schedule.ScheduleValueError):
+            schedule.run_all(delay_seconds=-0.5)
+
     def test_run_all_with_decorator(self):
         mock_job = make_mock_job()
 

@@ -110,6 +110,11 @@ class Scheduler:
 
         :param delay_seconds: A delay added between every executed job
         """
+        if not delay_seconds >= 0:
+            raise ScheduleValueError(
+                "delay_seconds must be non-negative "
+                f"(got {delay_seconds!r})"
+            )
         logger.debug(
             "Running *all* %i jobs with %is delay in between",
             len(self.jobs),
